@@ -1,0 +1,878 @@
+/* =========================================================
+   STORY — cuộn trang như lật sách
+   (Lenis, thanh tiến độ, chữ số chương, trang hành tinh)
+   ========================================================= */
+
+:root {
+  --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+/* ---------- Lenis (cuộn mượt) ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ---------- Vignette nhẹ cho cảm giác điện ảnh ---------- */
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(3, 5, 13, 0.55) 100%);
+}
+
+/* ---------- Navbar: link đang đọc ---------- */
+.nav-links a {
+  position: relative;
+  padding: 6px 0;
+}
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: #65a8ff;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s ease;
+}
+.nav-links a.is-active {
+  color: #fff;
+}
+.nav-links a.is-active::after {
+  transform: scaleX(1);
+}
+
+/* ---------- Thanh tiến độ + mục lục chương ---------- */
+.read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  z-index: 20;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #4f8cff, #9a8cff);
+  pointer-events: none;
+}
+
+.rail {
+  position: fixed;
+  right: 2.2vw;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 22px;
+}
+
+.rail-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #5d6b84;
+  font-size: 10px;
+  letter-spacing: 2px;
+  transition: color 0.3s ease;
+}
+
+.rail-label {
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  white-space: nowrap;
+}
+
+.rail-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.rail-item:hover,
+.rail-item.is-active {
+  color: #8fb9ff;
+}
+.rail-item:hover .rail-label,
+.rail-item.is-active .rail-label {
+  opacity: 1;
+  transform: none;
+}
+.rail-item.is-active .rail-dot {
+  background: currentColor;
+  box-shadow: 0 0 12px currentColor;
+  transform: scale(1.3);
+}
+
+/* ---------- Chữ số chương khổng lồ (như trang mở đầu chương) ---------- */
+.chapter-numeral {
+  position: absolute;
+  z-index: -1;
+  top: 6%;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(200px, 32vw, 480px);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(140, 170, 255, 0.16);
+  pointer-events: none;
+  user-select: none;
+}
+.chapter-numeral.is-left { left: 4%; }
+.chapter-numeral.is-right { right: 4%; }
+.chapter-numeral.is-center { left: 50%; transform: translateX(-50%); top: 12%; }
+
+/* ---------- Gợi ý cuộn ở Hero ---------- */
+.scroll-line {
+  position: relative;
+  overflow: hidden;
+}
+.scroll-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform: translateX(-100%);
+  animation: scrollLine 2.2s ease-in-out infinite;
+}
+@keyframes scrollLine {
+  to { transform: translateX(100%); }
+}
+
+/* =========================================================
+   EXPLORER — mỗi hành tinh là một "trang"
+   ========================================================= */
+.explorer {
+  position: relative;
+  /* N trang x 85vh + 1 màn hình (phần được ghim) */
+  height: calc(var(--pages, 8) * 85vh + 100vh);
+}
+
+.explorer-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.explorer-label {
+  position: absolute;
+  top: 112px;
+  left: 8%;
+}
+
+.planet-page {
+  --dx: 0px;
+  position: absolute;
+  top: 50%;
+  width: min(470px, 42vw);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(var(--dx), -46%);
+  transition:
+    opacity 0.5s ease,
+    transform 0.6s ease,
+    visibility 0s linear 0.5s;
+}
+.planet-page.is-left { left: 8%; --dx: -28px; }
+.planet-page.is-right { right: 8%; --dx: 28px; }
+
+.planet-page.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(0, -50%);
+  transition:
+    opacity 0.7s ease 0.15s,
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s,
+    visibility 0s linear 0s;
+}
+
+.planet-page-label {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+}
+
+.planet-page h2 {
+  margin-top: 18px;
+  font-size: clamp(44px, 6vw, 88px);
+  line-height: 0.95;
+  letter-spacing: -3px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.planet-page h2 em {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 0.55em;
+  letter-spacing: -0.5px;
+  color: var(--accent);
+}
+
+.planet-page p {
+  margin-top: 24px;
+  color: #a9b3c7;
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.planet-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(160, 185, 255, 0.18);
+}
+.planet-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+.planet-stats strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+.planet-stats small {
+  color: #7f8aa5;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.planet-fact {
+  margin-top: 26px;
+  padding-left: 16px;
+  border-left: 2px solid var(--accent);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.5;
+  color: #d3daea;
+}
+
+/* Chân trang: số trang, bookmark, thanh tiến độ */
+.explorer-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4.5vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.explorer-counter {
+  font-family: var(--serif);
+  font-style: italic;
+  color: #8e9bb5;
+  font-size: 18px;
+}
+.explorer-counter strong {
+  color: #fff;
+  font-size: 40px;
+  font-weight: 600;
+}
+
+.explorer-bookmarks {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+.explorer-bookmarks button {
+  padding: 7px 10px;
+  border: 1px solid rgba(140, 170, 255, 0.22);
+  border-radius: 3px;
+  background: rgba(6, 10, 24, 0.55);
+  backdrop-filter: blur(6px);
+  color: #7f8aa5;
+  font: inherit;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+}
+.explorer-bookmarks button:hover,
+.explorer-bookmarks button.is-active {
+  color: #fff;
+  border-color: #8fb9ff;
+  background: rgba(79, 140, 255, 0.22);
+}
+
+.explorer-bar {
+  width: min(320px, 60vw);
+  height: 2px;
+  background: rgba(140, 170, 255, 0.16);
+  overflow: hidden;
+}
+.explorer-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #4f8cff, #9a8cff);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+.explorer-hint {
+  color: #66738d;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+/* ---------- Mobile: hành tinh ở trên, chữ ở dưới ---------- */
+@media (max-width: 768px) {
+  .rail { display: none; }
+
+  .explorer-label { top: 88px; left: 7%; }
+
+  .planet-page,
+  .planet-page.is-left,
+  .planet-page.is-right {
+    left: 7%;
+    right: 7%;
+    top: auto;
+    bottom: 17vh;
+    width: auto;
+    --dx: 0px;
+    transform: translate(0, 18px);
+    background: linear-gradient(180deg, transparent, rgba(3, 5, 13, 0.82) 22%);
+    padding-top: 26px;
+  }
+  .planet-page.is-active { transform: translate(0, 0); }
+
+  .planet-page h2 { font-size: 40px; letter-spacing: -2px; }
+  .planet-page p { margin-top: 14px; font-size: 13px; line-height: 1.7; }
+  .planet-stats { margin-top: 16px; padding-top: 14px; gap: 10px; }
+  .planet-stats strong { font-size: 12px; }
+  .planet-fact { display: none; }
+
+  .explorer-foot { bottom: 3vh; gap: 10px; }
+  .explorer-counter strong { font-size: 30px; }
+  .explorer-hint { display: none; }
+  .explorer-bookmarks { gap: 4px; }
+  .explorer-bookmarks button { padding: 6px 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-line::after { animation: none; }
+  .planet-page,
+  .planet-page.is-active { transition: none; }
+}
+
+/* =========================================================
+   LOADING
+   ========================================================= */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  background: radial-gradient(ellipse at center, #0a1020 0%, #03050d 70%);
+  transition: opacity 0.9s ease, visibility 0s linear 0.9s;
+}
+.loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader-orbit {
+  position: relative;
+  width: 150px;
+  height: 110px;
+}
+.loader-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, #fff, #ffd18a 35%, #ff8b32 75%);
+  box-shadow: 0 0 24px rgba(255, 150, 60, 0.9), 0 0 70px rgba(255, 120, 40, 0.45);
+}
+.loader-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 1px solid rgba(135, 174, 255, 0.4);
+  border-radius: 50%;
+}
+.loader-ring::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: #8fb9ff;
+  box-shadow: 0 0 10px #8fb9ff;
+}
+.loader-ring-1 {
+  width: 90px;
+  height: 40px;
+  margin: -20px 0 0 -45px;
+  animation: loaderSpin 2.4s linear infinite;
+}
+.loader-ring-2 {
+  width: 146px;
+  height: 66px;
+  margin: -33px 0 0 -73px;
+  border-color: rgba(154, 140, 255, 0.28);
+  animation: loaderSpin 4.2s linear infinite reverse;
+}
+@keyframes loaderSpin {
+  to { transform: rotate(360deg); }
+}
+
+.loader-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+.loader-title span { color: #65a8ff; }
+
+.loader-bar {
+  width: min(260px, 60vw);
+  height: 2px;
+  background: rgba(140, 170, 255, 0.16);
+  overflow: hidden;
+}
+.loader-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #4f8cff, #9a8cff);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.loader-text {
+  color: #7f8aa5;
+  font-size: 10px;
+  letter-spacing: 2.5px;
+}
+
+/* =========================================================
+   NÚT ÂM THANH
+   ========================================================= */
+.sound-toggle {
+  position: fixed;
+  left: 2.2vw;
+  bottom: 26px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border: 1px solid rgba(140, 170, 255, 0.28);
+  border-radius: 30px;
+  background: rgba(6, 10, 24, 0.55);
+  backdrop-filter: blur(6px);
+  color: #8e9bb5;
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+.sound-toggle:hover,
+.sound-toggle.is-on {
+  color: #fff;
+  border-color: #8fb9ff;
+}
+
+.sound-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.sound-bars i {
+  display: block;
+  width: 2px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 1px;
+}
+.sound-toggle.is-on .sound-bars i {
+  animation: soundBar 0.9s ease-in-out infinite;
+}
+.sound-toggle.is-on .sound-bars i:nth-child(2) { animation-delay: 0.15s; }
+.sound-toggle.is-on .sound-bars i:nth-child(3) { animation-delay: 0.3s; }
+.sound-toggle.is-on .sound-bars i:nth-child(4) { animation-delay: 0.45s; }
+@keyframes soundBar {
+  0%, 100% { height: 3px; }
+  50% { height: 12px; }
+}
+
+@media (max-width: 768px) {
+  .sound-toggle { bottom: 14px; left: 4vw; padding: 7px 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-ring-1, .loader-ring-2, .sound-toggle.is-on .sound-bars i { animation: none; }
+}
+
+/* =========================================================
+   SỬA LỖI HIỂN THỊ
+   ========================================================= */
+
+/* 1) Lớp phủ tối của từng section không còn kết thúc bằng một đường thẳng:
+      chuyển nền vào ::before và làm mờ dần ở mép trên/dưới. */
+.hero,
+.info-section,
+.you-section,
+.ending-section {
+  background: none;
+}
+
+.hero::before,
+.info-section::before,
+.you-section::before,
+.ending-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--scrim);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 76%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 76%, transparent 100%);
+}
+
+.hero {
+  --scrim: radial-gradient(
+    ellipse at 72% 48%,
+    transparent 5%,
+    rgba(3, 5, 13, 0.05) 35%,
+    rgba(3, 5, 13, 0.45) 100%
+  );
+}
+.you-section {
+  --scrim: linear-gradient(90deg, rgba(3, 5, 13, 0.1), rgba(3, 5, 13, 0.78));
+}
+.info-section {
+  --scrim: linear-gradient(90deg, rgba(3, 5, 13, 0.05), rgba(3, 5, 13, 0.6));
+}
+.ending-section {
+  --scrim:
+    radial-gradient(ellipse at 50% 44%, rgba(40, 75, 155, 0.2), transparent 42%),
+    linear-gradient(180deg, rgba(3, 5, 13, 0.15), rgba(3, 5, 13, 0.75));
+}
+
+/* 2) Nền mờ phía sau khối chữ hành tinh để luôn đọc được, dù phía sau là Mặt Trời */
+.planet-page::before {
+  content: "";
+  position: absolute;
+  inset: -50px -70px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(3, 5, 13, 0.72) 0%, rgba(3, 5, 13, 0.45) 55%, transparent 80%);
+}
+
+/* 3) Giao diện Explorer chỉ hiện khi section đã vào vị trí */
+.explorer-label,
+.explorer-foot,
+.chapter-numeral.is-center {
+  transition: opacity 0.6s ease, visibility 0s;
+}
+.explorer-sticky:not(.is-shown) .explorer-label,
+.explorer-sticky:not(.is-shown) .explorer-foot,
+.explorer-sticky:not(.is-shown) .chapter-numeral.is-center {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+}
+.explorer-sticky:not(.is-shown) .planet-page.is-active {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(var(--dx), -46%);
+}
+
+@media (max-width: 768px) {
+  .planet-page::before {
+    inset: -10px -7vw -20px;
+    background: linear-gradient(180deg, transparent, rgba(3, 5, 13, 0.85) 30%);
+  }
+  .explorer-sticky:not(.is-shown) .planet-page.is-active { transform: translate(0, 18px); }
+}
+
+/* =========================================================
+   TRANG CHỮ Ở GIỮA-DƯỚI (cảnh so sánh kích thước)
+   ========================================================= */
+.planet-page.is-bottom,
+.planet-page.is-bottom.is-left,
+.planet-page.is-bottom.is-right {
+  left: 50%;
+  right: auto;
+  top: auto;
+  bottom: 11vh;
+  width: min(760px, 86vw);
+  text-align: center;
+  --dx: 0px;
+  transform: translate(-50%, 18px);
+}
+.planet-page.is-bottom.is-active {
+  transform: translate(-50%, 0);
+}
+.explorer-sticky:not(.is-shown) .planet-page.is-bottom.is-active {
+  transform: translate(-50%, 18px);
+}
+.planet-page.is-bottom h2 {
+  font-size: clamp(34px, 4.4vw, 62px);
+}
+.planet-page.is-bottom h2 em {
+  display: inline;
+  margin: 0 0 0 14px;
+  font-size: 0.5em;
+}
+.planet-page.is-bottom p,
+.planet-page.is-bottom .planet-stats {
+  max-width: 580px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.planet-page.is-bottom p { margin-top: 14px; }
+.planet-page.is-bottom .planet-stats { margin-top: 18px; padding-top: 16px; }
+.planet-page.is-bottom .planet-fact { display: none; }
+.planet-page.is-bottom::before {
+  inset: -30px -60px -20px;
+  background: radial-gradient(ellipse at center, rgba(3, 5, 13, 0.78) 0%, rgba(3, 5, 13, 0.5) 60%, transparent 85%);
+}
+
+/* Link cuối Deep Space */
+.deep-continue {
+  display: inline-block;
+  margin-top: 22px;
+  color: var(--accent);
+  font-size: 10px;
+  letter-spacing: 2px;
+  transition: opacity 0.3s ease;
+}
+.deep-continue:hover { opacity: 0.7; }
+
+/* Màn kết thúc: lỗ đen 3D thay cho hình quỹ đạo CSS */
+.ending-orbit-scene { display: none; }
+
+/* Nav có 6 mục: thu gọn khoảng cách trên màn hình vừa */
+@media (max-width: 1250px) {
+  .nav-links { gap: 24px; }
+}
+
+@media (max-width: 768px) {
+  .planet-page.is-bottom,
+  .planet-page.is-bottom.is-left,
+  .planet-page.is-bottom.is-right {
+    bottom: 17vh;
+    width: 88vw;
+    padding-top: 0;
+    background: none;
+  }
+  .planet-page.is-bottom h2 em { display: block; margin: 6px 0 0; }
+  .planet-page.is-bottom::before { inset: -20px -6vw -20px; background: linear-gradient(180deg, transparent, rgba(3, 5, 13, 0.85) 30%); }
+}
+
+/* =========================================================
+   CHẾ ĐỘ "LOW": nhẹ hơn cho máy yếu / điện thoại
+   (bật tự động bởi App.jsx khi đoán là máy yếu hoặc khi FPS tụt)
+   ========================================================= */
+.low-quality .navbar,
+.low-quality .sound-toggle,
+.low-quality .explorer-bookmarks button {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.low-quality .navbar { background: linear-gradient(to bottom, rgba(3, 5, 13, 0.92), rgba(3, 5, 13, 0)); }
+.low-quality .sound-toggle,
+.low-quality .explorer-bookmarks button { background: rgba(6, 10, 24, 0.85); }
+
+/* =========================================================
+   YOU IN SPACE — tuổi & cân nặng trên các hành tinh
+   ========================================================= */
+.you-section {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 150px 8% 130px;
+}
+.you-content {
+  width: min(600px, 100%);
+  pointer-events: auto;
+}
+.you-content h2 {
+  margin-top: 18px;
+  font-size: clamp(44px, 5.6vw, 84px);
+  line-height: 0.95;
+  letter-spacing: -3px;
+  font-weight: 800;
+}
+.you-content h2 span { color: #8fb9ff; }
+.you-lead {
+  margin-top: 22px;
+  max-width: 520px;
+  color: #a9b3c7;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.you-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 30px;
+}
+.you-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.you-form label span {
+  color: #7f8aa5;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.you-form input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid rgba(140, 170, 255, 0.28);
+  border-radius: 8px;
+  background: rgba(6, 10, 24, 0.7);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  color-scheme: dark;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.you-form input::placeholder { color: #566077; }
+.you-form input:focus {
+  outline: none;
+  border-color: #8fb9ff;
+  box-shadow: 0 0 0 3px rgba(143, 185, 255, 0.16);
+}
+
+.you-error {
+  margin-top: 12px;
+  color: #ff8c8c;
+  font-size: 13px;
+}
+.you-days {
+  margin-top: 18px;
+  color: #a9b3c7;
+  font-size: 14px;
+}
+.you-days strong { color: #fff; font-size: 18px; }
+
+.you-table {
+  margin-top: 26px;
+  border-top: 1px solid rgba(160, 185, 255, 0.18);
+}
+.you-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1.2fr 1.2fr;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 4px;
+  border-bottom: 1px solid rgba(160, 185, 255, 0.1);
+  font-size: 14px;
+}
+.you-row.is-home { background: rgba(77, 159, 255, 0.07); }
+.you-head {
+  padding: 10px 4px;
+  color: #66738d;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+.you-name { display: flex; flex-direction: column; gap: 3px; }
+.you-name b { color: var(--accent); font-weight: 600; font-size: 15px; }
+.you-name small,
+.you-age small,
+.you-weight small {
+  display: block;
+  color: #66738d;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  line-height: 1.5;
+}
+.you-age,
+.you-weight {
+  position: relative;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.you-weight { padding-bottom: 7px; }
+.you-weight i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0.8;
+  transition: width 0.5s ease;
+}
+
+.you-note {
+  margin-top: 16px;
+  color: #66738d;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.you-share { margin-top: 24px; }
+.you-share:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Dòng "ánh sáng đi mất bao lâu" ở mỗi trang hành tinh */
+.planet-light {
+  margin-top: 18px;
+  color: #a9b3c7;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.planet-light strong { color: var(--accent); font-weight: 600; }
+
+@media (max-width: 1500px) {
+  .nav-links { gap: 28px; }
+}
+
+@media (max-width: 768px) {
+  .you-section {
+    justify-content: center;
+    padding: 110px 6% 90px;
+    --scrim: linear-gradient(180deg, rgba(3, 5, 13, 0.55), rgba(3, 5, 13, 0.88));
+  }
+  .you-form { grid-template-columns: 1fr; }
+  .you-row { grid-template-columns: 1fr 1fr 1fr; gap: 8px; font-size: 13px; }
+  .planet-light { display: none; }
+}
