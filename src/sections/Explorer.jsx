@@ -1,35 +1,40 @@
+import { useMemo } from "react";
 import PagedStage from "../components/PagedStage";
 import { planets } from "../data/planets";
-import { formatLightTime } from "../lib/space";
-
-const sentenceCase = (s) => s.charAt(0) + s.slice(1).toLowerCase();
-
-const pages = planets.map((planet) => ({
-  id: planet.id,
-  accent: planet.color,
-  title: planet.vi,
-  sub: sentenceCase(planet.name),
-  text: planet.description,
-  stats: [
-    { value: planet.fromSun, label: "Cách Mặt Trời" },
-    { value: planet.diameter, label: "Đường kính" },
-    { value: planet.year, label: "Một năm dài" },
-  ],
-  fact: planet.fact,
-  extra: (
-    <p className="planet-light">
-      Ánh sáng từ Mặt Trời mất <strong>{formatLightTime(planet.distanceKm)}</strong> để đến đây.
-    </p>
-  ),
-}));
+import { useLang } from "../i18n/context";
+import { formatDistance, formatLightTime, formatYear } from "../lib/space";
 
 export default function Explorer() {
-  return (
-    <PagedStage
-      id="explorer"
-      numeral="2"
-      pages={pages}
-      hint="Cuộn để lật trang. Bấm vào hành tinh để đi tới đó."
-    />
+  const { t, fmt } = useLang();
+
+  const pages = useMemo(
+    () =>
+      planets.map((planet) => {
+        // Đặt chữ in đậm vào giữa câu "Ánh sáng ... mất {time} ..." mà vẫn dịch được
+        const [before, after] = t("explorer.light", { time: "\u0000" }).split("\u0000");
+        return {
+          id: planet.id,
+          accent: planet.color,
+          title: t(`planet.${planet.id}.name`),
+          sub: t(`planet.${planet.id}.alt`),
+          text: t(`planet.${planet.id}.desc`),
+          stats: [
+            { value: formatDistance(planet.distanceKm, t, fmt), label: t("explorer.fromSun") },
+            { value: t("unit.km", { n: fmt(planet.diameterKm, 0) }), label: t("explorer.diameter") },
+            { value: formatYear(planet.periodDays, t, fmt), label: t("explorer.year") },
+          ],
+          fact: t(`planet.${planet.id}.fact`),
+          extra: (
+            <p className="planet-light">
+              {before}
+              <strong>{formatLightTime(planet.distanceKm, t)}</strong>
+              {after}
+            </p>
+          ),
+        };
+      }),
+    [t, fmt]
   );
+
+  return <PagedStage id="explorer" numeral="2" pages={pages} hint={t("explorer.hint")} />;
 }

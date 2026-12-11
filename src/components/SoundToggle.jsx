@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { setSoundEnabled } from "../lib/audio";
+import { useLang } from "../i18n/context";
 
 export default function SoundToggle() {
   const [on, setOn] = useState(false);
+  const { t } = useLang();
 
   const toggle = () => {
     const next = !on;
@@ -16,12 +18,12 @@ export default function SoundToggle() {
       className={`sound-toggle ${on ? "is-on" : ""}`}
       onClick={toggle}
       aria-pressed={on}
-      aria-label={on ? "Tắt âm thanh" : "Bật âm thanh"}
+      aria-label={on ? t("sound.aOn") : t("sound.aOff")}
     >
       <span className="sound-bars" aria-hidden="true">
         <i /><i /><i /><i />
       </span>
-      Âm thanh: {on ? "bật" : "tắt"}
+      {on ? t("sound.on") : t("sound.off")}
     </button>
   );
 }

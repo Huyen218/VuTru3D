@@ -13,6 +13,8 @@ Trang web du hành vũ trụ cuộn kiểu "lật sách": càng cuộn, camera 3
 - **Ánh sáng đi bao lâu:** mỗi hành tinh hiển thị thời gian ánh sáng từ Mặt Trời tới đó.
 - **Scale:** so sánh kích thước đúng tỉ lệ giữa Trái Đất, Sao Mộc và Mặt Trời.
 - **Deep Space 3D:** tinh vân, thiên hà xoắn ốc và hố đen (đĩa bồi tụ viết bằng shader).
+- **Hai ngôn ngữ:** nút VI / EN ở thanh menu, nhớ lựa chọn của người xem; mặc định theo ngôn ngữ trình duyệt.
+- **Quiz:** 6 câu hỏi cuối hành trình, có giải thích sau mỗi câu và điểm số.
 - **Âm thanh:** nhạc nền ambient và tiếng "whoosh" khi sang trang, tạo bằng Web Audio API (bật bằng nút SOUND, mặc định tắt).
 - **Tự thích ứng chất lượng:** hạ độ phân giải / số hạt trên máy yếu (`src/lib/quality.js`).
 
@@ -38,7 +40,8 @@ public/textures/        ảnh bề mặt hành tinh (.webp)
 src/
   App.jsx               ghép các chương, cuộn mượt, ghi tiến độ cuộn vào store
   store.js              trạng thái cuộn dùng chung giữa HTML và cảnh 3D
-  data/                 nội dung: planets.js, scale.js, deep.jsx, chapters.js
+  i18n/                 chữ giao diện: vi.js, en.js (thêm/sửa nội dung ở đây), LangProvider.jsx
+  data/                 số liệu hành tinh, cấu trúc các trang, danh sách chương
   components/
     SpaceScene.jsx      Canvas 3D + camera bay theo tiến độ cuộn
     PagedStage.jsx      khung "lật trang" dùng chung (Explorer, Scale, Deep Space)
@@ -53,7 +56,8 @@ src/
 
 | Muốn đổi | Sửa ở |
 | --- | --- |
-| Nội dung / số liệu hành tinh | `src/data/planets.js` |
+| Chữ hiển thị (tiếng Việt / Anh), câu hỏi quiz | `src/i18n/vi.js`, `src/i18n/en.js` |
+| Số liệu 3D và vật lý của hành tinh | `src/data/planets.js` |
 | Độ dài mỗi "trang" khi cuộn | `85vh` trong `.explorer` ở `src/styles/story.css` |
 | Âm lượng | các hằng số `*_VOLUME` đầu file `src/lib/audio.js` |
 | Mức chất lượng ban đầu | `detectTier()` trong `src/lib/quality.js` |
@@ -61,9 +65,11 @@ src/
 ## Ghi công
 
 - Font Newsreader và Be Vietnam Pro: giấy phép SIL Open Font License.
-<!-- TODO: ghi nguồn và giấy phép của ảnh texture hành tinh trong public/textures/ trước khi công khai -->
+- Ảnh bề mặt các hành tinh (`public/textures/`) được tạo bằng AI (GPT), mang tính minh họa, không phải ảnh chụp thật.
+- Texture Mặt Trăng được tạo bằng thuật toán trong quá trình phát triển dự án.
+<!-- Nếu có ảnh nào được làm dựa trên nguồn thật (ví dụ ảnh của NASA), hãy bổ sung ghi công tại đây. -->
 
 ## Ghi chú
 
-- Texture Mặt Trăng được tạo bằng thuật toán, có thể thay bằng ảnh thật (`public/textures/moon.webp`).
+- Có thể thay texture Mặt Trăng bằng ảnh thật bằng cách ghi đè `public/textures/moon.webp`.
 - Số liệu hành tinh (độ dài năm, khoảng cách, trọng lực) là giá trị phổ biến, mang tính tham khảo.

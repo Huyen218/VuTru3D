@@ -1,10 +1,14 @@
 import { chapters } from "../data/chapters";
+import { useLang } from "../i18n/context";
+import LanguageToggle from "./LanguageToggle";
 
 export default function Navbar({ active = 0 }) {
+  const { t } = useLang();
+
   return (
-    <nav className="navbar" aria-label="Điều hướng chính">
+    <nav className="navbar" aria-label={t("nav.label")}>
       <a href="#home" className="logo">
-        Cosmos 3D
+        {t("brand")}
       </a>
 
       <div className="nav-links">
@@ -15,14 +19,17 @@ export default function Navbar({ active = 0 }) {
             className={i === active ? "is-active" : ""}
             aria-current={i === active ? "true" : undefined}
           >
-            {chapter.nav}
+            {t(`nav.${chapter.key}`)}
           </a>
         ))}
       </div>
 
-      <a href="#solar" className="nav-button">
-        Khám phá
-      </a>
+      <div className="nav-right">
+        <LanguageToggle />
+        <a href="#solar" className="nav-button">
+          {t("nav.cta")}
+        </a>
+      </div>
     </nav>
   );
 }

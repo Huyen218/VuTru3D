@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import { planets, MOON } from "../data/planets";
-import { MS_PER_DAY, fmt } from "../lib/space";
+import { useLang } from "../i18n/context";
+import { MS_PER_DAY } from "../lib/space";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const toDMY = (iso) => iso.split("-").reverse().join("/");
 
 export default function YouInSpace() {
+  const { t, fmt } = useLang();
   const [birth, setBirth] = useState("");
   const [weight, setWeight] = useState("");
   const [copied, setCopied] = useState(false);
@@ -14,9 +16,9 @@ export default function YouInSpace() {
   const { ageDays, birthError } = useMemo(() => {
     if (!birth) return { ageDays: null, birthError: "" };
     const time = new Date(`${birth}T00:00:00`).getTime();
-    if (Number.isNaN(time) || birth < "1900-01-01") return { ageDays: null, birthError: "Ngày sinh không hợp lệ." };
+    if (Number.isNaN(time) || birth < "1900-01-01") return { ageDays: null, birthError: "invalid" };
     const days = (Date.now() - time) / MS_PER_DAY;
-    if (days < 0) return { ageDays: null, birthError: "Ngày sinh đang ở tương lai!" };
+    if (days < 0) return { ageDays: null, birthError: "future" };
     return { ageDays: days, birthError: "" };
   }, [birth]);
 
@@ -26,40 +28,43 @@ export default function YouInSpace() {
   }, [weight]);
 
   const rows = useMemo(
-    () => [
-      ...planets.map((p) => ({ id: p.id, vi: p.vi, en: p.name, color: p.color, period: p.periodDays, g: p.gravity })),
-      { id: MOON.id, vi: MOON.vi, en: MOON.name, color: MOON.color, period: null, g: MOON.gravity },
-    ].map((r) => {
-      let age = null;
-      let next = "";
-      if (ageDays !== null && r.period) {
-        const years = ageDays / r.period;
-        age = `${fmt(years, years < 10 ? 2 : 1)} tuổi`;
-        const left = (Math.ceil(years) - years) * r.period;
-        next = left < 1 ? "sinh nhật hôm nay!" : `sinh nhật sau ${fmt(Math.ceil(left), 0)} ngày`;
-      }
-      return {
-        ...r,
-        age,
-        next,
-        weight: kg !== null ? `${fmt(kg * r.g, 1)} kg` : null,
-        gText: `×${fmt(r.g, 2)}`,
-        bar: `${Math.min(100, (r.g / 2.6) * 100)}%`,
-      };
-    }),
-    [ageDays, kg]
+    () =>
+      [
+        ...planets.map((p) => ({ id: p.id, name: t(`planet.${p.id}.name`), color: p.color, period: p.periodDays, g: p.gravity })),
+        { id: MOON.id, name: t("moon.name"), color: MOON.color, period: null, g: MOON.gravity },
+      ].map((r) => {
+        let age = null;
+        let next = "";
+        if (ageDays !== null && r.period) {
+          const years = ageDays / r.period;
+          age = t("you.age", { n: fmt(years, years < 10 ? 2 : 1) });
+          const left = (Math.ceil(years) - years) * r.period;
+          next = left < 1 ? t("you.today") : t("you.next", { n: fmt(Math.ceil(left), 0) });
+        }
+        return {
+          ...r,
+          age,
+          next,
+          weight: kg !== null ? `${fmt(kg * r.g, 1)} kg` : null,
+          gText: `×${fmt(r.g, 2)}`,
+          bar: `${Math.min(100, (r.g / 2.6) * 100)}%`,
+        };
+      }),
+    [ageDays, kg, t, fmt]
   );
 
   const hasResult = ageDays !== null || kg !== null;
 
   const buildShareText = () => {
     const lines = [];
-    if (ageDays !== null) lines.push(`Mình sinh ngày ${toDMY(birth)} — đã sống ${fmt(Math.floor(ageDays), 0)} ngày.`);
+    if (ageDays !== null) {
+      lines.push(t("you.shareBorn", { date: toDMY(birth), n: fmt(Math.floor(ageDays), 0) }));
+    }
     rows.forEach((r) => {
       const parts = [r.age, r.weight].filter(Boolean);
-      if (parts.length) lines.push(`${r.vi}: ${parts.join(" · ")}`);
+      if (parts.length) lines.push(`${r.name}: ${parts.join(" · ")}`);
     });
-    lines.push("Thử xem bạn bao nhiêu tuổi ở ngoài vũ trụ:");
+    lines.push(t("you.shareCta"));
     lines.push(window.location.origin);
     return lines.join("\n");
   };
@@ -68,7 +73,7 @@ export default function YouInSpace() {
     const text = buildShareText();
     try {
       if (navigator.share) {
-        await navigator.share({ title: "Mình ở ngoài vũ trụ", text });
+        await navigator.share({ title: t("you.shareTitle"), text });
       } else {
         await navigator.clipboard.writeText(text);
         setCopied(true);
@@ -84,16 +89,13 @@ export default function YouInSpace() {
       <div className="chapter-numeral is-left" data-parallax aria-hidden="true">3</div>
 
       <div className="you-content">
-        <h2>Bạn, ở một hành tinh khác.</h2>
+        <h2>{t("you.title")}</h2>
 
-        <p className="you-lead">
-          Nhập ngày sinh và cân nặng để xem bạn bao nhiêu tuổi và nặng bao nhiêu
-          trên từng hành tinh. Dữ liệu chỉ nằm trên trình duyệt của bạn.
-        </p>
+        <p className="you-lead">{t("you.lead")}</p>
 
         <div className="you-form">
           <label>
-            <span>Ngày sinh</span>
+            <span>{t("you.birth")}</span>
             <input
               type="date"
               value={birth}
@@ -103,33 +105,35 @@ export default function YouInSpace() {
             />
           </label>
           <label>
-            <span>Cân nặng (kg)</span>
+            <span>{t("you.weight")}</span>
             <input
               type="number"
               inputMode="decimal"
               min="1"
               max="500"
               step="0.1"
-              placeholder="vd: 55"
+              placeholder={t("you.weightPh")}
               value={weight}
               onChange={(e) => setWeight(e.target.value)}
             />
           </label>
         </div>
 
-        {birthError && <div className="you-error" role="alert">{birthError}</div>}
+        {birthError && (
+          <div className="you-error" role="alert">
+            {birthError === "future" ? t("you.errFuture") : t("you.errInvalid")}
+          </div>
+        )}
 
         {ageDays !== null && (
-          <div className="you-days">
-            Bạn đã sống được <strong>{fmt(Math.floor(ageDays), 0)}</strong> ngày trên Trái Đất.
-          </div>
+          <div className="you-days">{t("you.days", { n: fmt(Math.floor(ageDays), 0) })}</div>
         )}
 
         <div className="you-table">
           <div className="you-row you-head">
-            <span>Hành tinh</span>
-            <span>Tuổi của bạn</span>
-            <span>Cân nặng</span>
+            <span>{t("you.colPlanet")}</span>
+            <span>{t("you.colAge")}</span>
+            <span>{t("you.colWeight")}</span>
           </div>
           {rows.map((r) => (
             <div
@@ -138,7 +142,7 @@ export default function YouInSpace() {
               style={{ "--accent": r.color }}
             >
               <span className="you-name">
-                <b>{r.vi}</b>
+                <b>{r.name}</b>
               </span>
               <span className="you-age">
                 {r.age ?? "—"}
@@ -146,25 +150,17 @@ export default function YouInSpace() {
               </span>
               <span className="you-weight">
                 {r.weight ?? r.gText}
-                {r.weight && <small>{r.gText} trọng lực</small>}
+                {r.weight && <small>{t("you.gravity", { g: r.gText })}</small>}
                 <i style={{ width: r.bar }} />
               </span>
             </div>
           ))}
         </div>
 
-        <p className="you-note">
-          Với Sao Mộc, Sao Thổ, Thiên Vương và Hải Vương, trọng lực tính ở mức áp suất
-          1 bar (gần với "bề mặt" của khí quyển), vì các hành tinh này không có bề mặt rắn.
-        </p>
+        <p className="you-note">{t("you.note")}</p>
 
-        <button
-          type="button"
-          className="primary-button you-share"
-          onClick={share}
-          disabled={!hasResult}
-        >
-          {copied ? "Đã sao chép kết quả" : "Chia sẻ kết quả"}
+        <button type="button" className="primary-button you-share" onClick={share} disabled={!hasResult}>
+          {copied ? t("you.copied") : t("you.share")}
         </button>
       </div>
     </section>

@@ -1,10 +1,13 @@
 import { useEffect } from "react";
 import gsap from "gsap";
+import { useLang } from "../i18n/context";
 
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function Hero({ ready = true }) {
+  const { t } = useLang();
+
   // Chữ hiện lần lượt sau khi màn hình loading kết thúc (hiệu ứng duy nhất khi vào trang)
   useEffect(() => {
     if (!ready || prefersReducedMotion()) return;
@@ -49,23 +52,20 @@ export default function Hero({ ready = true }) {
     <section id="home" className="hero section">
       <div className="hero-content">
         <h1>
-          Vượt ra ngoài
+          {t("hero.title1")}
           <br />
-          vũ trụ.
+          {t("hero.title2")}
         </h1>
 
-        <p>
-          Cuộn xuống để bay qua từng hành tinh, tinh vân và hố đen,
-          rồi xem bạn sẽ bao nhiêu tuổi ở một nơi khác.
-        </p>
+        <p>{t("hero.text")}</p>
 
         <a href="#solar" className="primary-button">
-          Bắt đầu hành trình
+          {t("hero.cta")}
         </a>
 
         <div className="scroll-hint">
           <span className="scroll-line"></span>
-          Cuộn để khám phá
+          {t("hero.scroll")}
         </div>
       </div>
     </section>

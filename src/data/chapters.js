@@ -1,9 +1,11 @@
+// Tên chương nằm trong i18n: nav.<id> (menu) và chap.<id> (mục lục bên phải)
 export const chapters = [
-  { id: "home", nav: "Mở đầu", label: "Mở đầu" },
-  { id: "solar", nav: "Hệ Mặt Trời", label: "Hệ Mặt Trời" },
-  { id: "explorer", nav: "Hành tinh", label: "Các hành tinh" },
-  { id: "you", nav: "Bạn", label: "Bạn ở nơi khác" },
-  { id: "scale", nav: "Kích thước", label: "Kích thước" },
-  { id: "deep-space", nav: "Vũ trụ sâu", label: "Vũ trụ sâu thẳm" },
-  { id: "ending", nav: "Kết", label: "Kết thúc" },
+  { id: "home", key: "home" },
+  { id: "solar", key: "solar" },
+  { id: "explorer", key: "explorer" },
+  { id: "you", key: "you" },
+  { id: "scale", key: "scale" },
+  { id: "deep-space", key: "deep" },
+  { id: "quiz", key: "quiz" },
+  { id: "ending", key: "ending" },
 ];
