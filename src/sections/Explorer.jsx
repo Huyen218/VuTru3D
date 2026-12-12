@@ -1,11 +1,14 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import PagedStage from "../components/PagedStage";
 import { planets } from "../data/planets";
 import { useLang } from "../i18n/context";
 import { formatDistance, formatLightTime, formatYear } from "../lib/space";
+import { markVisited, useProgress } from "../lib/progress";
 
 export default function Explorer() {
   const { t, fmt } = useLang();
+  const progress = useProgress();
+  const handleActive = useCallback((page) => markVisited(page.id), []);
 
   const pages = useMemo(
     () =>
@@ -36,5 +39,16 @@ export default function Explorer() {
     [t, fmt]
   );
 
-  return <PagedStage id="explorer" numeral="2" pages={pages} hint={t("explorer.hint")} />;
+  const hint = `${t("explorer.hint")} ${t("explorer.visited", { n: progress.visited.length, total: planets.length })}`;
+
+  return (
+    <PagedStage
+      id="explorer"
+      numeral="2"
+      pages={pages}
+      hint={hint}
+      onActive={handleActive}
+      visited={progress.visited}
+    />
+  );
 }

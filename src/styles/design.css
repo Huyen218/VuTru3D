@@ -428,3 +428,161 @@ input:focus-visible {
   .lang-toggle button { padding: 7px 9px; }
   .nav-right { gap: 8px; }
 }
+
+/* =========================================================
+   CHƯƠNG "BẠN": tab, hồ sơ "Sống được không?"
+   ========================================================= */
+.you-tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 28px;
+  border-bottom: 1px solid var(--line);
+}
+.you-tabs button {
+  padding: 11px 16px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.you-tabs button:hover { color: var(--text); }
+.you-tabs button.is-active { color: var(--text); border-bottom-color: var(--text); }
+
+.hab-lead { margin: 22px 0 8px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.hab-list { border-top: 1px solid var(--line); }
+.hab-item { border-bottom: 1px solid var(--line); }
+.hab-item summary {
+  display: block;
+  padding: 14px 4px;
+  cursor: pointer;
+  list-style: none;
+}
+.hab-item summary::-webkit-details-marker { display: none; }
+.hab-item summary:hover .hab-head b { text-decoration: underline; text-underline-offset: 4px; }
+.hab-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.hab-head b { font-family: var(--font-display); font-size: 21px; font-weight: 500; color: var(--accent); }
+.hab-head::after {
+  content: "+";
+  order: 3;
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 18px;
+}
+.hab-item[open] .hab-head::after { content: "−"; }
+.hab-temp { margin-left: auto; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.hab-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.hab-chip {
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.hab-chip.is-yes { border-color: rgba(111, 211, 160, 0.55); color: #8fe0b6; }
+.hab-chip.is-hard { border-color: rgba(240, 200, 110, 0.55); color: #f0c86e; }
+.hab-chip.is-no { border-color: rgba(255, 140, 140, 0.4); color: #ff9c9c; }
+
+.hab-body { padding: 4px 4px 20px; }
+.hab-body dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
+  margin: 0 0 16px;
+}
+.hab-body dl div:last-child { grid-column: 1 / -1; }
+.hab-body dt { color: var(--muted); font-size: 12px; }
+.hab-body dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; }
+.hab-verdict {
+  margin: 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.5;
+  color: #d9deee;
+}
+.you-note a { color: var(--text); text-underline-offset: 3px; }
+
+/* Dấu trang đã ghé */
+.explorer-bookmarks button { position: relative; }
+.explorer-bookmarks button.is-visited::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translateX(-50%);
+  opacity: 0.8;
+}
+
+/* =========================================================
+   QUIZ: câu hỏi mỗi ngày, chuỗi ngày, huy hiệu
+   ========================================================= */
+.quiz-daily {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 20px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(6, 10, 24, 0.6);
+}
+.quiz-daily strong { display: block; margin-bottom: 4px; font-size: 15px; }
+.quiz-daily span { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.quiz-daily .quiz-streak {
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid var(--text);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.quiz-secondary {
+  padding: 15px 26px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.quiz-secondary:hover { border-color: var(--text); background: rgba(237, 239, 247, 0.06); }
+
+.quiz-badges { margin-top: 34px; }
+.quiz-badges h3 { margin: 0 0 12px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.quiz-badges ul { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.quiz-badges li {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: #7f8aa5;
+  background: rgba(6, 10, 24, 0.5);
+}
+.quiz-badges li.is-earned { color: var(--text); border-color: rgba(240, 200, 110, 0.6); }
+.quiz-badge-mark { font-size: 18px; line-height: 1.3; }
+.quiz-badges li.is-earned .quiz-badge-mark { color: #f0c86e; }
+.quiz-badges b { display: block; font-size: 14px; font-weight: 600; }
+.quiz-badges small { display: block; margin-top: 3px; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.quiz-saved { margin: 14px 0 0; color: #7f8aa5; font-size: 12px; }
+
+@media (max-width: 768px) {
+  .quiz-badges ul { grid-template-columns: 1fr; }
+  .quiz-daily { flex-direction: column; align-items: flex-start; }
+  .you-tabs button { padding: 10px 12px; font-size: 14px; }
+}

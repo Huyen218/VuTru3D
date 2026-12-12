@@ -12,12 +12,17 @@ const pad = (n) => String(n).padStart(2, "0");
 // Cảnh 3D tương ứng được điều khiển trong SpaceScene.jsx (cùng số trang).
 //
 // page = { id, accent, title, sub?, text, stats?, fact?, align?, layout?, extra? }
-export default function PagedStage({ id, className = "", numeral, pages, hint }) {
+export default function PagedStage({ id, className = "", numeral, pages, hint, onActive, visited }) {
   const n = pages.length;
   const [active, setActive] = useState(0);
   const [shown, setShown] = useState(false);
   const fillRef = useRef(null);
   const firstRender = useRef(true);
+
+  // Báo ra ngoài trang nào đang được xem (chỉ khi khung đã hiện), ví dụ để ghi nhận hành tinh đã ghé
+  useEffect(() => {
+    if (shown && onActive) onActive(pages[active]);
+  }, [shown, active, pages, onActive]);
 
   // Tiếng whoosh mỗi khi sang trang khác
   useEffect(() => {
@@ -109,7 +114,7 @@ export default function PagedStage({ id, className = "", numeral, pages, hint })
               <button
                 key={page.id}
                 type="button"
-                className={i === active ? "is-active" : ""}
+                className={[i === active ? "is-active" : "", visited?.includes(page.id) ? "is-visited" : ""].join(" ")}
                 onClick={() => scrollToPage(id, i, n)}
                 aria-label={page.title}
                 title={page.title}

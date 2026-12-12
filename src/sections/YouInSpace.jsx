@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { planets, MOON } from "../data/planets";
 import { useLang } from "../i18n/context";
 import { MS_PER_DAY } from "../lib/space";
+import Habitability from "../components/Habitability";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const toDMY = (iso) => iso.split("-").reverse().join("/");
@@ -11,6 +12,7 @@ export default function YouInSpace() {
   const [birth, setBirth] = useState("");
   const [weight, setWeight] = useState("");
   const [copied, setCopied] = useState(false);
+  const [tab, setTab] = useState("age");
 
   // Số ngày đã sống (null nếu chưa nhập hoặc không hợp lệ)
   const { ageDays, birthError } = useMemo(() => {
@@ -93,75 +95,103 @@ export default function YouInSpace() {
 
         <p className="you-lead">{t("you.lead")}</p>
 
-        <div className="you-form">
-          <label>
-            <span>{t("you.birth")}</span>
-            <input
-              type="date"
-              value={birth}
-              min="1900-01-01"
-              max={today()}
-              onChange={(e) => setBirth(e.target.value)}
-            />
-          </label>
-          <label>
-            <span>{t("you.weight")}</span>
-            <input
-              type="number"
-              inputMode="decimal"
-              min="1"
-              max="500"
-              step="0.1"
-              placeholder={t("you.weightPh")}
-              value={weight}
-              onChange={(e) => setWeight(e.target.value)}
-            />
-          </label>
-        </div>
-
-        {birthError && (
-          <div className="you-error" role="alert">
-            {birthError === "future" ? t("you.errFuture") : t("you.errInvalid")}
-          </div>
-        )}
-
-        {ageDays !== null && (
-          <div className="you-days">{t("you.days", { n: fmt(Math.floor(ageDays), 0) })}</div>
-        )}
-
-        <div className="you-table">
-          <div className="you-row you-head">
-            <span>{t("you.colPlanet")}</span>
-            <span>{t("you.colAge")}</span>
-            <span>{t("you.colWeight")}</span>
-          </div>
-          {rows.map((r) => (
-            <div
-              key={r.id}
-              className={`you-row ${r.id === "earth" ? "is-home" : ""}`}
-              style={{ "--accent": r.color }}
+        <div className="you-tabs" role="tablist" aria-label={t("hab.tabs")}>
+          {[
+            ["age", "hab.tabAge"],
+            ["live", "hab.tabLive"],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`you-tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls={`you-panel-${id}`}
+              className={tab === id ? "is-active" : ""}
+              onClick={() => setTab(id)}
             >
-              <span className="you-name">
-                <b>{r.name}</b>
-              </span>
-              <span className="you-age">
-                {r.age ?? "—"}
-                {r.next && <small>{r.next}</small>}
-              </span>
-              <span className="you-weight">
-                {r.weight ?? r.gText}
-                {r.weight && <small>{t("you.gravity", { g: r.gText })}</small>}
-                <i style={{ width: r.bar }} />
-              </span>
-            </div>
+              {t(label)}
+            </button>
           ))}
         </div>
 
-        <p className="you-note">{t("you.note")}</p>
+        {tab === "age" ? (
+          <div role="tabpanel" id="you-panel-age" aria-labelledby="you-tab-age">
+          <div className="you-form">
+            <label>
+              <span>{t("you.birth")}</span>
+              <input
+                type="date"
+                value={birth}
+                min="1900-01-01"
+                max={today()}
+                onChange={(e) => setBirth(e.target.value)}
+              />
+            </label>
+            <label>
+              <span>{t("you.weight")}</span>
+              <input
+                type="number"
+                inputMode="decimal"
+                min="1"
+                max="500"
+                step="0.1"
+                placeholder={t("you.weightPh")}
+                value={weight}
+                onChange={(e) => setWeight(e.target.value)}
+              />
+            </label>
+          </div>
 
-        <button type="button" className="primary-button you-share" onClick={share} disabled={!hasResult}>
-          {copied ? t("you.copied") : t("you.share")}
-        </button>
+          {birthError && (
+            <div className="you-error" role="alert">
+              {birthError === "future" ? t("you.errFuture") : t("you.errInvalid")}
+            </div>
+          )}
+
+          {ageDays !== null && (
+            <div className="you-days">{t("you.days", { n: fmt(Math.floor(ageDays), 0) })}</div>
+          )}
+
+          <div className="you-table">
+            <div className="you-row you-head">
+              <span>{t("you.colPlanet")}</span>
+              <span>{t("you.colAge")}</span>
+              <span>{t("you.colWeight")}</span>
+            </div>
+            {rows.map((r) => (
+              <div
+                key={r.id}
+                className={`you-row ${r.id === "earth" ? "is-home" : ""}`}
+                style={{ "--accent": r.color }}
+              >
+                <span className="you-name">
+                  <b>{r.name}</b>
+                </span>
+                <span className="you-age">
+                  {r.age ?? "—"}
+                  {r.next && <small>{r.next}</small>}
+                </span>
+                <span className="you-weight">
+                  {r.weight ?? r.gText}
+                  {r.weight && <small>{t("you.gravity", { g: r.gText })}</small>}
+                  <i style={{ width: r.bar }} />
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <p className="you-note">{t("you.note")}</p>
+
+          <button type="button" className="primary-button you-share" onClick={share} disabled={!hasResult}>
+            {copied ? t("you.copied") : t("you.share")}
+          </button>
+          </div>
+        ) : (
+          <div role="tabpanel" id="you-panel-live" aria-labelledby="you-tab-live">
+            <Habitability />
+          </div>
+        )}
       </div>
     </section>
   );

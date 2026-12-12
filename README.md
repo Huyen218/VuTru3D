@@ -14,7 +14,8 @@ Trang web du hành vũ trụ cuộn kiểu "lật sách": càng cuộn, camera 3
 - **Scale:** so sánh kích thước đúng tỉ lệ giữa Trái Đất, Sao Mộc và Mặt Trời.
 - **Deep Space 3D:** tinh vân, thiên hà xoắn ốc và hố đen (đĩa bồi tụ viết bằng shader).
 - **Hai ngôn ngữ:** nút VI / EN ở thanh menu, nhớ lựa chọn của người xem; mặc định theo ngôn ngữ trình duyệt.
-- **Quiz:** 6 câu hỏi cuối hành trình, có giải thích sau mỗi câu và điểm số.
+- **Sống được không?:** nhiệt độ, độ dài ngày, mặt trăng, khí quyển và kết luận ngắn cho từng hành tinh.
+- **Quiz & lý do quay lại:** kho 24 câu hỏi (mỗi lượt rút ngẫu nhiên 6 câu), câu hỏi mỗi ngày, chuỗi ngày liên tiếp và huy hiệu; tiến độ lưu trong trình duyệt (localStorage), không gửi đi đâu.
 - **Âm thanh:** nhạc nền ambient và tiếng "whoosh" khi sang trang, tạo bằng Web Audio API (bật bằng nút SOUND, mặc định tắt).
 - **Tự thích ứng chất lượng:** hạ độ phân giải / số hạt trên máy yếu (`src/lib/quality.js`).
 
@@ -72,4 +73,4 @@ src/
 ## Ghi chú
 
 - Có thể thay texture Mặt Trăng bằng ảnh thật bằng cách ghi đè `public/textures/moon.webp`.
-- Số liệu hành tinh (độ dài năm, khoảng cách, trọng lực) là giá trị phổ biến, mang tính tham khảo.
+- Số liệu hành tinh (độ dài năm, khoảng cách, trọng lực, nhiệt độ, mặt trăng) là giá trị phổ biến, tham khảo NASA Planetary Fact Sheet (https://nssdc.gsfc.nasa.gov/planetary/factsheet/); số mặt trăng thay đổi khi có phát hiện mới. Nên đối chiếu lại với nguồn trước khi dùng làm tài liệu học.

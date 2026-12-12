@@ -32,6 +32,11 @@ export function LangProvider({ children }) {
   const t = useCallback(
     (key, vars) => {
       let text = dictionaries[lang][key] ?? dictionaries.vi[key] ?? key;
+      // Số ít/số nhiều: "nhiều|một" — khi n = 1 thì dùng vế sau
+      if (vars && "n" in vars && text.includes("|")) {
+        const [many, one] = text.split("|");
+        text = Number(vars.n) === 1 ? one : many;
+      }
       if (vars) {
         for (const [name, value] of Object.entries(vars)) text = text.replaceAll(`{${name}}`, value);
       }
