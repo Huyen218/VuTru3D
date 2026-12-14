@@ -16,7 +16,6 @@ Trang web du hành vũ trụ cuộn kiểu "lật sách": càng cuộn, camera 3
 - **Hai ngôn ngữ:** nút VI / EN ở thanh menu, nhớ lựa chọn của người xem; mặc định theo ngôn ngữ trình duyệt.
 - **Sống được không?:** nhiệt độ, độ dài ngày, mặt trăng, khí quyển và kết luận ngắn cho từng hành tinh.
 - **Bầu trời tháng này:** pha Mặt Trăng hôm nay (vẽ bằng SVG), trăng tròn/non kế tiếp và lịch 9 trận mưa sao băng lặp lại hằng năm, kèm độ sáng của trăng vào đêm cực đại (trăng sáng thì khó thấy sao băng). Tính theo ngày hiện tại của người xem, pha trăng là ước tính (lệch tối đa khoảng nửa ngày).
-- **Quiz & lý do quay lại:** kho 24 câu hỏi (mỗi lượt rút ngẫu nhiên 6 câu), câu hỏi mỗi ngày, chuỗi ngày liên tiếp và huy hiệu; tiến độ lưu trong trình duyệt (localStorage), không gửi đi đâu.
 - **Âm thanh:** nhạc nền ambient và tiếng "whoosh" khi sang trang, tạo bằng Web Audio API (bật bằng nút SOUND, mặc định tắt).
 - **Tự thích ứng chất lượng:** hạ độ phân giải / số hạt trên máy yếu (`src/lib/quality.js`).
 
@@ -50,7 +49,7 @@ src/
     DeepSpace3D.jsx     tinh vân, thiên hà, hố đen
     ScaleCompare3D.jsx  cảnh so sánh kích thước
   sections/             các chương của trang
-  lib/                  âm thanh, chất lượng, cuộn mượt, pha trăng và lịch thiên văn (sky.js), tiến độ người xem (progress.js)
+  lib/                  âm thanh, chất lượng, cuộn mượt, pha trăng và lịch thiên văn (sky.js), đánh dấu hành tinh đã ghé (progress.js)
   styles/               story.css (bố cục các trang), design.css (diện mạo: chữ, màu, nút)
 ```
 
@@ -58,7 +57,7 @@ src/
 
 | Muốn đổi | Sửa ở |
 | --- | --- |
-| Chữ hiển thị (tiếng Việt / Anh), câu hỏi quiz | `src/i18n/vi.js`, `src/i18n/en.js` |
+| Chữ hiển thị (tiếng Việt / Anh) | `src/i18n/vi.js`, `src/i18n/en.js` |
 | Số liệu 3D và vật lý của hành tinh | `src/data/planets.js` |
 | Độ dài mỗi "trang" khi cuộn | `85vh` trong `.explorer` ở `src/styles/story.css` |
 | Âm lượng | các hằng số `*_VOLUME` đầu file `src/lib/audio.js` |

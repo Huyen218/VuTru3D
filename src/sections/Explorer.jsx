@@ -39,14 +39,12 @@ export default function Explorer() {
     [t, fmt]
   );
 
-  const hint = `${t("explorer.hint")} ${t("explorer.visited", { n: progress.visited.length, total: planets.length })}`;
-
   return (
     <PagedStage
       id="explorer"
       numeral="2"
       pages={pages}
-      hint={hint}
+      hint={t("explorer.hint")}
       onActive={handleActive}
       visited={progress.visited}
     />
