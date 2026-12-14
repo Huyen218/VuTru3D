@@ -6,6 +6,7 @@ export const chapters = [
   { id: "you", key: "you" },
   { id: "scale", key: "scale" },
   { id: "deep-space", key: "deep" },
+  { id: "sky", key: "sky" },
   { id: "quiz", key: "quiz" },
   { id: "ending", key: "ending" },
 ];

@@ -586,3 +586,88 @@ input:focus-visible {
   .quiz-daily { flex-direction: column; align-items: flex-start; }
   .you-tabs button { padding: 10px 12px; font-size: 14px; }
 }
+
+/* =========================================================
+   BẦU TRỜI THÁNG NÀY: pha trăng + lịch mưa sao băng
+   ========================================================= */
+.sky-section {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 140px 8% 120px;
+}
+.sky-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: linear-gradient(270deg, rgba(3, 5, 13, 0.1), rgba(3, 5, 13, 0.8));
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+.sky-content { width: min(640px, 100%); pointer-events: auto; }
+.sky-content h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  font-size: clamp(42px, 5.2vw, 76px);
+  line-height: 1.04;
+}
+.sky-lead { margin: 20px 0 0; max-width: 46ch; color: var(--muted); font-size: 17px; line-height: 1.7; }
+
+.sky-today {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 30px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(6, 10, 24, 0.65);
+}
+.sky-today svg { flex: none; }
+.sky-today > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sky-today small { color: var(--muted); font-size: 13px; }
+.sky-today small::first-letter { text-transform: uppercase; }
+.sky-today strong { font-family: var(--font-display); font-size: 26px; font-weight: 500; line-height: 1.2; }
+.sky-today span { color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+.sky-sub { margin: 32px 0 12px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.sky-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.sky-card {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(6, 10, 24, 0.55);
+}
+.sky-card.is-active { border-color: rgba(237, 239, 247, 0.5); }
+.sky-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.sky-card-head b { font-family: var(--font-display); font-size: 21px; font-weight: 500; }
+.sky-when { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 14px; font-weight: 600; }
+.sky-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--night);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+}
+.sky-card p { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.sky-card .sky-peak { color: var(--text); }
+.sky-moon.is-great { color: #8fe0b6; }
+.sky-moon.is-ok { color: #f0c86e; }
+.sky-moon.is-poor { color: #ff9c9c; }
+
+.sky-all { margin-top: 12px; }
+.sky-all summary { padding: 8px 0; color: var(--text); font-size: 14px; cursor: pointer; }
+.sky-all .sky-list { margin-top: 8px; }
+.sky-tip { margin: 22px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+
+@media (max-width: 768px) {
+  .sky-section { justify-content: center; padding: 110px 6% 90px; }
+  .sky-section::before { background: linear-gradient(180deg, rgba(3, 5, 13, 0.55), rgba(3, 5, 13, 0.9)); }
+  .sky-today { padding: 16px; gap: 16px; }
+}

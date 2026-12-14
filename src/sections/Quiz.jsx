@@ -89,7 +89,7 @@ export default function Quiz() {
 
   return (
     <section id="quiz" className="section quiz-section">
-      <div className="chapter-numeral is-right" data-parallax aria-hidden="true">6</div>
+      <div className="chapter-numeral is-right" data-parallax aria-hidden="true">7</div>
 
       <div className="quiz-card">
         {step === -1 && (

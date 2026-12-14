@@ -15,6 +15,7 @@ Trang web du hành vũ trụ cuộn kiểu "lật sách": càng cuộn, camera 3
 - **Deep Space 3D:** tinh vân, thiên hà xoắn ốc và hố đen (đĩa bồi tụ viết bằng shader).
 - **Hai ngôn ngữ:** nút VI / EN ở thanh menu, nhớ lựa chọn của người xem; mặc định theo ngôn ngữ trình duyệt.
 - **Sống được không?:** nhiệt độ, độ dài ngày, mặt trăng, khí quyển và kết luận ngắn cho từng hành tinh.
+- **Bầu trời tháng này:** pha Mặt Trăng hôm nay (vẽ bằng SVG), trăng tròn/non kế tiếp và lịch 9 trận mưa sao băng lặp lại hằng năm, kèm độ sáng của trăng vào đêm cực đại (trăng sáng thì khó thấy sao băng). Tính theo ngày hiện tại của người xem, pha trăng là ước tính (lệch tối đa khoảng nửa ngày).
 - **Quiz & lý do quay lại:** kho 24 câu hỏi (mỗi lượt rút ngẫu nhiên 6 câu), câu hỏi mỗi ngày, chuỗi ngày liên tiếp và huy hiệu; tiến độ lưu trong trình duyệt (localStorage), không gửi đi đâu.
 - **Âm thanh:** nhạc nền ambient và tiếng "whoosh" khi sang trang, tạo bằng Web Audio API (bật bằng nút SOUND, mặc định tắt).
 - **Tự thích ứng chất lượng:** hạ độ phân giải / số hạt trên máy yếu (`src/lib/quality.js`).
@@ -49,7 +50,7 @@ src/
     DeepSpace3D.jsx     tinh vân, thiên hà, hố đen
     ScaleCompare3D.jsx  cảnh so sánh kích thước
   sections/             các chương của trang
-  lib/                  âm thanh, chất lượng, cuộn mượt, tiện ích
+  lib/                  âm thanh, chất lượng, cuộn mượt, pha trăng và lịch thiên văn (sky.js), tiến độ người xem (progress.js)
   styles/               story.css (bố cục các trang), design.css (diện mạo: chữ, màu, nút)
 ```
 

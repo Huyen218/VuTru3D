@@ -38,7 +38,7 @@ export const buildDeepPages = (t) => [
     text: t("deep.blackhole.text"),
     stats: withStats(t, "blackhole"),
     extra: (
-      <a href="#quiz" className="deep-continue">
+      <a href="#sky" className="deep-continue">
         {t("deep.continue")}
       </a>
     ),

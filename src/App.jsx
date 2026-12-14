@@ -15,6 +15,7 @@ import Explorer from "./sections/Explorer";
 import YouInSpace from "./sections/YouInSpace";
 import SizeScale from "./sections/SizeScale";
 import DeepSpace from "./sections/DeepSpace";
+import Sky from "./sections/Sky";
 import Quiz from "./sections/Quiz";
 import Ending from "./sections/Ending";
 
@@ -195,6 +196,7 @@ export default function App() {
         <YouInSpace />
         <SizeScale />
         <DeepSpace />
+        <Sky />
         <Quiz />
         <Ending />
       </div>
