@@ -12,10 +12,8 @@ import SoundToggle from "./components/SoundToggle";
 import Hero from "./sections/Hero";
 import SolarSystem from "./sections/SolarSystem";
 import Explorer from "./sections/Explorer";
-import YouInSpace from "./sections/YouInSpace";
 import SizeScale from "./sections/SizeScale";
 import DeepSpace from "./sections/DeepSpace";
-import Sky from "./sections/Sky";
 import Ending from "./sections/Ending";
 
 import { chapters } from "./data/chapters";
@@ -192,10 +190,8 @@ export default function App() {
         <Hero ready={ready} />
         <SolarSystem />
         <Explorer />
-        <YouInSpace />
         <SizeScale />
         <DeepSpace />
-        <Sky />
         <Ending />
       </div>
     </main>

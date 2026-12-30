@@ -3,9 +3,7 @@ export const chapters = [
   { id: "home", key: "home" },
   { id: "solar", key: "solar" },
   { id: "explorer", key: "explorer" },
-  { id: "you", key: "you" },
   { id: "scale", key: "scale" },
   { id: "deep-space", key: "deep" },
-  { id: "sky", key: "sky" },
   { id: "ending", key: "ending" },
 ];

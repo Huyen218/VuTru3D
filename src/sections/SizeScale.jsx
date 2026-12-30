@@ -7,5 +7,5 @@ export default function SizeScale() {
   const { t } = useLang();
   const pages = useMemo(() => buildScalePages(t), [t]);
 
-  return <PagedStage id="scale" className="scale-stage" numeral="4" pages={pages} hint={t("scale.hint")} />;
+  return <PagedStage id="scale" className="scale-stage" numeral="3" pages={pages} hint={t("scale.hint")} />;
 }

@@ -12,6 +12,12 @@ export const story = {
   ending: 0,  // 0..1 chuyển sang màn kết thúc
   ringOpacity: 0.35, // độ đậm đường quỹ đạo (mờ đi khi camera bám sát hành tinh)
   timeScale: 1, // tốc độ quỹ đạo (chậm lại khi camera bám hành tinh)
+  // Camera: góc nhìn do người xem kéo chuột, vận tốc và khoảng cách tới vật đang xem (cho hiệu ứng bụi sao)
+  lookYaw: 0,
+  lookPitch: 0,
+  dragging: false,
+  focusDist: 10,
+  vel: { x: 0, y: 0, z: 0 },
 };
 
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));

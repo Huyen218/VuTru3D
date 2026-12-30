@@ -9,13 +9,11 @@ Trang web du hành vũ trụ cuộn kiểu "lật sách": càng cuộn, camera 3
 
 - **Cuộn như lật trang:** mỗi hành tinh / thiên thể là một "trang"; camera bay theo khi cuộn, có quán tính mượt (Lenis).
 - **Explorer:** 8 hành tinh quay quanh Mặt Trời, Trái Đất có Mặt Trăng; bấm vào hành tinh hoặc nút "bookmark" để nhảy tới trang đó.
-- **You in space:** nhập ngày sinh và cân nặng để xem tuổi và cân nặng của bạn trên từng hành tinh; có nút chia sẻ kết quả.
 - **Ánh sáng đi bao lâu:** mỗi hành tinh hiển thị thời gian ánh sáng từ Mặt Trời tới đó.
+- **Chuyển động:** camera bay mượt theo cuộn; khi bay nhanh có bụi sao lướt qua thành vệt sáng; kéo chuột để nhìn quanh hành tinh (thả ra thì tự về); camera "thở" nhẹ khi đứng yên; vành đai tiểu hành tinh giữa Sao Hỏa và Sao Mộc.
 - **Scale:** so sánh kích thước đúng tỉ lệ giữa Trái Đất, Sao Mộc và Mặt Trời.
 - **Deep Space 3D:** tinh vân, thiên hà xoắn ốc và hố đen (đĩa bồi tụ viết bằng shader).
 - **Hai ngôn ngữ:** nút VI / EN ở thanh menu, nhớ lựa chọn của người xem; mặc định theo ngôn ngữ trình duyệt.
-- **Sống được không?:** nhiệt độ, độ dài ngày, mặt trăng, khí quyển và kết luận ngắn cho từng hành tinh.
-- **Bầu trời tháng này:** pha Mặt Trăng hôm nay (vẽ bằng SVG), trăng tròn/non kế tiếp và lịch 9 trận mưa sao băng lặp lại hằng năm, kèm độ sáng của trăng vào đêm cực đại (trăng sáng thì khó thấy sao băng). Tính theo ngày hiện tại của người xem, pha trăng là ước tính (lệch tối đa khoảng nửa ngày).
 - **Âm thanh:** nhạc nền ambient và tiếng "whoosh" khi sang trang, tạo bằng Web Audio API (bật bằng nút SOUND, mặc định tắt).
 - **Tự thích ứng chất lượng:** hạ độ phân giải / số hạt trên máy yếu (`src/lib/quality.js`).
 
@@ -49,7 +47,7 @@ src/
     DeepSpace3D.jsx     tinh vân, thiên hà, hố đen
     ScaleCompare3D.jsx  cảnh so sánh kích thước
   sections/             các chương của trang
-  lib/                  âm thanh, chất lượng, cuộn mượt, pha trăng và lịch thiên văn (sky.js), đánh dấu hành tinh đã ghé (progress.js)
+  lib/                  âm thanh, chất lượng, cuộn mượt, đánh dấu hành tinh đã ghé (progress.js)
   styles/               story.css (bố cục các trang), design.css (diện mạo: chữ, màu, nút)
 ```
 

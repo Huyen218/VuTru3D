@@ -553,14 +553,12 @@ html.lenis body {
       chuyển nền vào ::before và làm mờ dần ở mép trên/dưới. */
 .hero,
 .info-section,
-.you-section,
 .ending-section {
   background: none;
 }
 
 .hero::before,
 .info-section::before,
-.you-section::before,
 .ending-section::before {
   content: "";
   position: absolute;
@@ -580,9 +578,8 @@ html.lenis body {
     rgba(3, 5, 13, 0.45) 100%
   );
 }
-.you-section {
-  --scrim: linear-gradient(90deg, rgba(3, 5, 13, 0.1), rgba(3, 5, 13, 0.78));
-}
+
+
 .info-section {
   --scrim: linear-gradient(90deg, rgba(3, 5, 13, 0.05), rgba(3, 5, 13, 0.6));
 }
@@ -719,139 +716,6 @@ html.lenis body {
 .low-quality .sound-toggle,
 .low-quality .explorer-bookmarks button { background: rgba(6, 10, 24, 0.85); }
 
-/* =========================================================
-   YOU IN SPACE — tuổi & cân nặng trên các hành tinh
-   ========================================================= */
-.you-section {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 150px 8% 130px;
-}
-.you-content {
-  width: min(600px, 100%);
-  pointer-events: auto;
-}
-.you-content h2 {
-  margin-top: 18px;
-  font-size: clamp(44px, 5.6vw, 84px);
-  line-height: 0.95;
-  letter-spacing: -3px;
-  font-weight: 800;
-}
-.you-content h2 span { color: #8fb9ff; }
-.you-lead {
-  margin-top: 22px;
-  max-width: 520px;
-  color: #a9b3c7;
-  font-size: 15px;
-  line-height: 1.8;
-}
-
-.you-form {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 30px;
-}
-.you-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-.you-form label span {
-  color: #7f8aa5;
-  font-size: 10px;
-  letter-spacing: 2px;
-}
-.you-form input {
-  width: 100%;
-  padding: 13px 14px;
-  border: 1px solid rgba(140, 170, 255, 0.28);
-  border-radius: 8px;
-  background: rgba(6, 10, 24, 0.7);
-  color: #fff;
-  font: inherit;
-  font-size: 15px;
-  color-scheme: dark;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
-.you-form input::placeholder { color: #566077; }
-.you-form input:focus {
-  outline: none;
-  border-color: #8fb9ff;
-  box-shadow: 0 0 0 3px rgba(143, 185, 255, 0.16);
-}
-
-.you-error {
-  margin-top: 12px;
-  color: #ff8c8c;
-  font-size: 13px;
-}
-.you-days {
-  margin-top: 18px;
-  color: #a9b3c7;
-  font-size: 14px;
-}
-.you-days strong { color: #fff; font-size: 18px; }
-
-.you-table {
-  margin-top: 26px;
-  border-top: 1px solid rgba(160, 185, 255, 0.18);
-}
-.you-row {
-  display: grid;
-  grid-template-columns: 1.1fr 1.2fr 1.2fr;
-  gap: 14px;
-  align-items: center;
-  padding: 12px 4px;
-  border-bottom: 1px solid rgba(160, 185, 255, 0.1);
-  font-size: 14px;
-}
-.you-row.is-home { background: rgba(77, 159, 255, 0.07); }
-.you-head {
-  padding: 10px 4px;
-  color: #66738d;
-  font-size: 9px;
-  letter-spacing: 2px;
-}
-.you-name { display: flex; flex-direction: column; gap: 3px; }
-.you-name b { color: var(--accent); font-weight: 600; font-size: 15px; }
-.you-name small,
-.you-age small,
-.you-weight small {
-  display: block;
-  color: #66738d;
-  font-size: 9px;
-  letter-spacing: 1.2px;
-  line-height: 1.5;
-}
-.you-age,
-.you-weight {
-  position: relative;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.you-weight { padding-bottom: 7px; }
-.you-weight i {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent);
-  opacity: 0.8;
-  transition: width 0.5s ease;
-}
-
-.you-note {
-  margin-top: 16px;
-  color: #66738d;
-  font-size: 11px;
-  line-height: 1.7;
-}
-.you-share { margin-top: 24px; }
-.you-share:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* Dòng "ánh sáng đi mất bao lâu" ở mỗi trang hành tinh */
 .planet-light {
@@ -867,12 +731,7 @@ html.lenis body {
 }
 
 @media (max-width: 768px) {
-  .you-section {
-    justify-content: center;
-    padding: 110px 6% 90px;
-    --scrim: linear-gradient(180deg, rgba(3, 5, 13, 0.55), rgba(3, 5, 13, 0.88));
-  }
-  .you-form { grid-template-columns: 1fr; }
-  .you-row { grid-template-columns: 1fr 1fr 1fr; gap: 8px; font-size: 13px; }
+
+
   .planet-light { display: none; }
 }

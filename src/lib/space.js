@@ -1,5 +1,4 @@
 export const LIGHT_SPEED_KM_S = 299792.458;
-export const MS_PER_DAY = 86400000;
 
 // 499 giây -> "8 phút 19 giây"; 14.994 giây -> "4 giờ 10 phút" (theo ngôn ngữ hiện tại)
 export function formatLightTime(distanceKm, t) {

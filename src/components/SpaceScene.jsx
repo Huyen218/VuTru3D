@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor, Preload } from "@react-three/drei";
 import { MathUtils, Vector3 } from "three";
 
@@ -8,8 +8,10 @@ import StarField from "./Stars";
 import SolarSystem3D from "./SolarSystem3D";
 import ScaleCompare3D, { SCALE_POSES, SCALE_LIGHT_POSITION } from "./ScaleCompare3D";
 import DeepSpace3D, { DEEP_POSES, DEEP_SIDE } from "./DeepSpace3D";
+import SpaceDust from "./SpaceDust";
+import { particleFactor, useQuality } from "../lib/quality";
 import { planets } from "../data/planets";
-import { story, pageFloat, smoothstep } from "../store";
+import { story, pageFloat, smoothstep, clamp } from "../store";
 import { QualityContext } from "../lib/quality";
 
 const N = planets.length;
@@ -63,9 +65,53 @@ function SceneContent({ onSelectPlanet }) {
       ov: new Vector3(),
       pc: new Vector3(),
       pt: new Vector3(),
+      axis: new Vector3(),
+      vel: new Vector3(),
     }),
     []
   );
+  const motion = useRef({ pos: new Vector3(), smoothVel: new Vector3(), ready: false });
+  const gl = useThree((s) => s.gl);
+  const tier = useQuality();
+
+  // Kéo chuột (chỉ chuột, không chặn cuộn trên màn hình cảm ứng) để xoay góc nhìn quanh hành tinh
+  useEffect(() => {
+    const el = gl.domElement;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    const down = (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    };
+    const move = (e) => {
+      if (!dragging) return;
+      story.dragging = true;
+      story.lookYaw += (e.clientX - lastX) * 0.005;
+      story.lookPitch = clamp(story.lookPitch + (e.clientY - lastY) * 0.004, -1, 1);
+      lastX = e.clientX;
+      lastY = e.clientY;
+      window.getSelection?.()?.removeAllRanges();
+    };
+    const up = () => {
+      dragging = false;
+      story.dragging = false;
+    };
+    el.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("blur", up);
+    // Chỉ để kiểm thử: mở trang với ?debug thì xem được trạng thái cuộn tại window.__story
+    if (new URLSearchParams(window.location.search).has("debug")) window.__story = story;
+    return () => {
+      el.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("blur", up);
+    };
+  }, [gl]);
 
   useFrame((state, delta) => {
     const system = systemRef.current;
@@ -96,6 +142,10 @@ function SceneContent({ onSelectPlanet }) {
 
     story.timeScale = MathUtils.lerp(1, 0.14, w);
     story.ringOpacity = MathUtils.lerp(0.35, 0.06, w);
+    if (!story.dragging) {
+      story.lookYaw = MathUtils.damp(story.lookYaw, 0, 1.2, dt);
+      story.lookPitch = MathUtils.damp(story.lookPitch, 0, 1.2, dt);
+    }
 
     // ---- Trái Đất ở trang đầu ----
     const earth = earthRef.current;
@@ -127,7 +177,8 @@ function SceneContent({ onSelectPlanet }) {
     if (deepRef.current) deepRef.current.visible = x > 0.02;
 
     // ---- Camera: toàn cảnh -> hành tinh -> so sánh kích thước -> Deep Space ----
-    v.ov.set(0, 0, MathUtils.lerp(8, wide ? 24 : 30, e));
+    // Toàn cảnh nhìn chếch từ trên xuống nên quỹ đạo hiện ra là các vòng elip, không bị dẹt thành một đường
+    v.ov.set(0, MathUtils.lerp(0, wide ? 5.5 : 6.5, e), MathUtils.lerp(8, wide ? 24 : 30, e));
     v.tgt.set(0, 0, 0);
     let side = 1;
 
@@ -149,8 +200,16 @@ function SceneContent({ onSelectPlanet }) {
         const sideNow = MathUtils.lerp(sideOf(i0), sideOf(i1), t);
         const angle = wide ? -0.8 * sideNow : 0.8;
         v.dir.copy(system.position).sub(v.p).setY(0).normalize().applyAxisAngle(UP, angle);
-        v.dir.y = 0.3;
+        v.dir.y = MathUtils.lerp(planets[i0].viewElevation ?? 0.3, planets[i1].viewElevation ?? 0.3, t);
         v.dir.normalize();
+
+        // Người xem kéo chuột để nhìn quanh; thả ra thì góc nhìn từ từ trở về
+        const lookW = w * (1 - y);
+        if (lookW > 0.01 && (story.lookYaw || story.lookPitch)) {
+          v.dir.applyAxisAngle(UP, story.lookYaw * lookW);
+          v.axis.crossVectors(v.dir, UP);
+          if (v.axis.lengthSq() > 1e-6) v.dir.applyAxisAngle(v.axis.normalize(), story.lookPitch * lookW);
+        }
 
         v.cam.copy(v.p).addScaledVector(v.dir, dist);
         v.ov.lerp(v.cam, w);
@@ -193,6 +252,28 @@ function SceneContent({ onSelectPlanet }) {
       camera.translateY(-lift * halfH);
     }
 
+    // ---- Camera "thở": lắc rất nhẹ để cảnh không bao giờ đứng hình khi người xem đang đọc ----
+    const focusDist = camera.position.distanceTo(v.tgt);
+    const sway = 0.0035 * focusDist;
+    const clock = state.clock.elapsedTime;
+    camera.translateX(Math.sin(clock * 0.31) * sway);
+    camera.translateY(Math.cos(clock * 0.23) * sway * 0.7);
+
+    // ---- Vận tốc camera (đơn vị/giây) cho hiệu ứng bụi sao ----
+    const mo = motion.current;
+    if (mo.ready && delta < 0.25) {
+      v.vel.copy(camera.position).sub(mo.pos).multiplyScalar(1 / Math.max(delta, 0.001));
+      mo.smoothVel.lerp(v.vel, 1 - Math.exp(-Math.max(delta, 0.001) * 10));
+    } else {
+      mo.smoothVel.set(0, 0, 0);
+    }
+    mo.pos.copy(camera.position);
+    mo.ready = true;
+    story.vel.x = mo.smoothVel.x;
+    story.vel.y = mo.smoothVel.y;
+    story.vel.z = mo.smoothVel.z;
+    story.focusDist = focusDist;
+
     // ---- Ánh sáng & sao ----
     if (dirLightRef.current) dirLightRef.current.intensity = MathUtils.lerp(3, 0.25, w);
     if (blueLightRef.current) blueLightRef.current.intensity = MathUtils.lerp(2, 0, w);
@@ -211,6 +292,7 @@ function SceneContent({ onSelectPlanet }) {
       <group ref={starsRef}>
         <StarField />
       </group>
+      <SpaceDust factor={particleFactor(tier)} />
       <Earth earthRef={earthRef} />
       <SolarSystem3D
         systemRef={systemRef}

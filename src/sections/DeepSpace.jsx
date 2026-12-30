@@ -7,5 +7,5 @@ export default function DeepSpace() {
   const { t } = useLang();
   const pages = useMemo(() => buildDeepPages(t), [t]);
 
-  return <PagedStage id="deep-space" numeral="5" pages={pages} hint={t("deep.hint")} />;
+  return <PagedStage id="deep-space" numeral="4" pages={pages} hint={t("deep.hint")} />;
 }
